@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Galien NCG — Plateforme de gestion</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{--p1:#3b2a8f;--p2:#50338c;--pink:#e91e8c;--pink2:#ff5fae;--ink:#1a1233;--muted:#7a7390;--line:#e9e6f2;--bg:#f5f4fb;--ok:#2ecc71;--warn:#f39c12;--bad:#e74c3c;--radius:16px;--shadow:0 10px 30px rgba(59,42,143,.08)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);font-size:14px}
+a{text-decoration:none;color:inherit}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:248px;background:linear-gradient(170deg,#1a1233,#3b2a8f 60%,#50338c);color:#fff;position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:30}
+.side-logo{padding:22px 22px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+.side-logo .lmark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--pink2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+.side-logo b{font-size:1.05rem;letter-spacing:.5px}.side-logo span{display:block;font-size:.66rem;opacity:.7;font-weight:400}
+.nav{flex:1;overflow-y:auto;padding:12px 10px}
+.nav .grp{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;opacity:.5;margin:16px 14px 6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;color:rgba(255,255,255,.82);font-weight:500;font-size:.88rem;cursor:pointer;transition:.18s;margin-bottom:2px}
+.nav a i{width:18px;text-align:center;font-size:.95rem}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{background:linear-gradient(90deg,var(--pink),rgba(233,30,140,.55));color:#fff;box-shadow:0 6px 16px rgba(233,30,140,.3)}
+.side-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.1);font-size:.72rem;opacity:.65}
+/* main */
+.main{flex:1;margin-left:248px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:1.15rem;font-weight:700;color:var(--p1)}
+.topbar .tright{display:flex;align-items:center;gap:16px}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:8px 16px;width:260px}
+.search input{border:none;background:none;outline:none;font-size:.85rem;width:100%}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.view{padding:26px 28px;flex:1}
+/* cards + grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#fff;margin-bottom:14px}
+.kpi b{font-size:1.9rem;font-weight:800;display:block;line-height:1}
+.kpi span{color:var(--muted);font-size:.8rem;font-weight:600}
+.kpi .trend{position:absolute;top:18px;right:18px;font-size:.72rem;font-weight:700}
+.trend.up{color:var(--ok)}.trend.down{color:var(--bad)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.panel-h h3{font-size:1rem;color:var(--p1);font-weight:700}
+.panel-b{padding:20px 22px}
+.cols2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+@media(max-width:1100px){.cols2{grid-template-columns:1fr}}
+/* table */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);font-size:.86rem;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#faf9fe}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.tag.g{background:rgba(46,204,113,.14);color:#1e8f4e}
+.tag.o{background:rgba(243,156,18,.15);color:#b9770a}
+.tag.r{background:rgba(231,76,60,.14);color:#c0392b}
+.tag.b{background:rgba(59,42,143,.1);color:var(--p1)}
+.tag.p{background:rgba(233,30,140,.12);color:var(--pink)}
+.who{display:flex;align-items:center;gap:10px}
+.who .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--p2),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;flex-shrink:0}
+.who small{display:block;color:var(--muted);font-size:.74rem}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:.84rem;cursor:pointer;transition:.2s;font-family:inherit}
+.btn-p{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(233,30,140,.32)}
+.btn-o{background:#fff;border:1.5px solid var(--line);color:var(--p1)}
+.btn-o:hover{border-color:var(--pink);color:var(--pink)}
+.btn-sm{padding:7px 12px;font-size:.78rem}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--p1);cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:var(--pink);color:var(--pink)}
+/* bars / mini charts */
+.barrow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.barrow .lbl{width:90px;font-size:.8rem;color:var(--muted);font-weight:600}
+.bartrack{flex:1;height:10px;background:var(--bg);border-radius:10px;overflow:hidden}
+.barfill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--p1),var(--pink))}
+.barval{width:46px;text-align:right;font-weight:700;font-size:.82rem}
+/* schedule grid */
+.sched{display:grid;grid-template-columns:70px repeat(6,1fr);gap:6px;min-width:860px}
+.sched .hd{font-weight:700;color:var(--p1);text-align:center;padding:8px;font-size:.8rem;background:var(--bg);border-radius:8px}
+.sched .time{font-size:.72rem;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:600}
+.cell{min-height:52px;border:1px dashed var(--line);border-radius:8px;padding:5px;font-size:.72rem;cursor:pointer;transition:.15s;display:flex;flex-direction:column;justify-content:center}
+.cell:hover{border-color:var(--pink);background:#faf9fe}
+.cell.filled{border-style:solid;color:#fff;border:none}
+.cell.filled b{font-size:.76rem}.cell.filled span{opacity:.85;font-size:.66rem}
+.sc-wrap{overflow-x:auto}
+/* module / prof cards */
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.mcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.mcard .mh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mcard .mh .mi{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--p2),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center}
+.mcard h4{font-size:.92rem;color:var(--p1)}
+.mcard p{color:var(--muted);font-size:.78rem;line-height:1.5;margin:6px 0 10px}
+.filepill{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:8px;padding:7px 10px;font-size:.76rem;margin-bottom:6px}
+.filepill i{color:var(--pink)}
+/* whatsapp */
+.wa{display:grid;grid-template-columns:300px 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow);height:540px}
+.wa-list{border-right:1px solid var(--line);overflow-y:auto;background:#fafafa}
+.wa-item{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:11px;align-items:center}
+.wa-item:hover,.wa-item.on{background:#fff}
+.wa-item .av{width:40px;height:40px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.wa-item b{font-size:.84rem}.wa-item small{color:var(--muted);font-size:.74rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.wa-chat{display:flex;flex-direction:column}
+.wa-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fff}
+.wa-body{flex:1;overflow-y:auto;padding:18px;background:#efe7df;background-image:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4))}
+.bub{max-width:70%;padding:9px 13px;border-radius:12px;margin-bottom:10px;font-size:.84rem;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.bub.in{background:#fff;border-top-left-radius:3px}
+.bub.out{background:#dcf8c6;margin-left:auto;border-top-right-radius:3px}
+.bub .t{display:block;font-size:.64rem;color:var(--muted);margin-top:3px;text-align:right}
+.wa-stats{display:flex;gap:18px;font-size:.74rem;color:var(--muted)}
+.wa-stats b{color:var(--p1);font-size:.92rem;display:block}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(26,18,51,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.modal-h{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.modal-h h3{color:var(--p1)}
+.modal-b{padding:22px 24px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:.78rem;font-weight:600;margin-bottom:6px;color:var(--ink)}
+.fld input,.fld select,.fld textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;font-size:.88rem;outline:none;font-family:inherit}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--pink)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.close{cursor:pointer;color:var(--muted);font-size:1.3rem;background:none;border:none}
+/* doc (devis/facture) */
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:34px;max-width:720px;margin:0 auto;box-shadow:var(--shadow)}
+.doc-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--p1);padding-bottom:18px;margin-bottom:22px}
+.doc-top .b{font-size:1.3rem;font-weight:800;color:var(--p1)}
+.doc-top .b span{color:var(--pink)}
+.doc-meta{text-align:right;font-size:.82rem;color:var(--muted)}
+.doc h2{font-size:1.5rem;color:var(--pink);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:70;display:flex;align-items:center;gap:10px;transform:translateY(80px);opacity:0;transition:.3s}
+.toast.show{transform:none;opacity:1}
+.toast i{color:var(--ok)}
+.note{background:rgba(243,156,18,.1);border:1px solid rgba(243,156,18,.3);color:#8a5a00;padding:12px 16px;border-radius:10px;font-size:.82rem;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+.hide{display:none!important}
+.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px}
+.pagehead .sub{color:var(--muted);font-size:.84rem;margin-top:2px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;background:none;padding:9px 16px;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--p1);color:#fff}
+@media print{.side,.topbar,.no-print{display:none!important}.main{margin:0}.view{padding:0}.doc{border:none;box-shadow:none}}
+@media(max-width:860px){.side{left:-248px}.main{margin-left:0}.wa{grid-template-columns:1fr}}
+/* login / roles */
+.login{position:fixed;inset:0;z-index:100;background:linear-gradient(150deg,#1a1233,#3b2a8f 55%,#50338c);display:flex;align-items:center;justify-content:center;padding:24px}
+.login-box{background:#fff;border-radius:22px;max-width:760px;width:100%;padding:40px;box-shadow:0 40px 100px rgba(0,0,0,.4)}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.login-logo .lmark{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--pink),var(--pink2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.2rem}
+.login-logo b{font-size:1.2rem;color:var(--p1)}.login-logo span{font-size:.72rem;color:var(--muted);display:block}
+.login-box h2{margin:22px 0 4px;color:var(--ink);font-size:1.4rem}
+.login-box .ls{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.role-card{border:1.5px solid var(--line);border-radius:16px;padding:22px;cursor:pointer;transition:.2s;display:flex;gap:14px;align-items:flex-start}
+.role-card:hover{border-color:var(--pink);box-shadow:0 12px 30px rgba(233,30,140,.14);transform:translateY(-3px)}
+.role-card .ri{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;flex-shrink:0}
+.role-card h4{font-size:1rem;color:var(--ink);margin-bottom:4px}
+.role-card p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.rolechip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:6px 8px 6px 14px;font-size:.82rem;font-weight:600}
+.rolechip .dot{width:9px;height:9px;border-radius:50%}
+@media(max-width:620px){.role-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="side-logo"><div class="lmark">G</div><div><b>GALIEN NCG</b><span>Plateforme de gestion</span></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="sideFoot">Connecté<br>Institut Galien · Agadir</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar no-print">
+      <h1 id="pageTitle">Tableau de bord</h1>
+      <div class="tright">
+        <div class="search"><i class="fa-solid fa-magnifying-glass" style="color:var(--muted)"></i><input placeholder="Rechercher un étudiant, prof…"/></div>
+        <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+        <div class="rolechip" id="roleChip"><span class="dot"></span><span id="roleName">Administrateur</span><div class="avatar" id="roleAv" style="width:30px;height:30px;font-size:.72rem">AD</div></div>
+        <button class="icon-btn" title="Changer de rôle / Déconnexion" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div class="login" id="login">
+ <div class="login-box">
+  <div class="login-logo"><div class="lmark">G</div><div><b>GALIEN NCG</b><span>Plateforme de gestion — Institut Galien, Agadir</span></div></div>
+  <h2>Choisissez votre espace</h2>
+  <div class="ls">Chaque rôle dispose d'un accès adapté à ses missions.</div>
+  <div class="role-grid" id="roleGrid"></div>
+ </div>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-h"><h3 id="mTitle">Titre</h3><button class="close" onclick="closeModal()">&times;</button></div><div class="modal-b" id="mBody"></div></div></div>
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg">OK</span></div>
+
+<script>
+/* ============ MOCK DATA (sample — persisted in localStorage) ============ */
+const DEFAULT = {
+  students:[
+    {id:1,nom:"Salma Amrani",groupe:"Kiné 1A",tel:"+212 6 61 11 22 33",presence:96,paye:"À jour",frais:28000},
+    {id:2,nom:"Youssef Mansouri",groupe:"Infirmier 2B",tel:"+212 6 62 44 55 66",presence:88,paye:"En retard",frais:24000},
+    {id:3,nom:"Fatima Zahra Benali",groupe:"Sage-femme 1A",tel:"+212 6 63 77 88 99",presence:99,paye:"À jour",frais:26000},
+    {id:4,nom:"Anas Berrada",groupe:"Aide-soignant 1A",tel:"+212 6 64 00 11 22",presence:72,paye:"Impayé",frais:14000},
+    {id:5,nom:"Imane Khalil",groupe:"Kiné 1A",tel:"+212 6 65 33 44 55",presence:91,paye:"À jour",frais:28000},
+    {id:6,nom:"Hamza Tazi",groupe:"Infirmier 2B",tel:"+212 6 66 66 77 88",presence:84,paye:"En retard",frais:24000}
+  ],
+  profs:[
+    {id:1,nom:"Dr. Karim Idrissi",matiere:"Anatomie",tel:"+212 6 70 11 22 33",tauxH:180,heures:62,absences:1,modules:[{t:"Anatomie — Système osseux",f:"anatomie_cours1.pdf"},{t:"TD Appareil locomoteur",f:"td_locomoteur.pdf"}]},
+    {id:2,nom:"Dr. Nadia Fassi",matiere:"Obstétrique",tel:"+212 6 71 44 55 66",tauxH:200,heures:48,absences:0,modules:[{t:"Suivi de grossesse",f:"obstetrique_m1.pdf"}]},
+    {id:3,nom:"M. Rachid Alaoui",matiere:"Soins infirmiers",tel:"+212 6 72 77 88 99",tauxH:160,heures:70,absences:2,modules:[{t:"Protocoles de soins",f:"soins_proto.pdf"},{t:"Hygiène hospitalière",f:"hygiene.pptx"}]},
+    {id:4,nom:"Mme. Sanaa Oubella",matiere:"Kinésithérapie",tel:"+212 6 73 00 11 22",tauxH:190,heures:55,absences:0,modules:[{t:"Rééducation fonctionnelle",f:"reeducation.pdf"}]}
+  ],
+  schedule:{}, // key "day-slot" -> {prof,module,salle,groupe,color}
+  devis:[{id:"DV-2026-014",client:"Mairie d'Agadir — Formation continue",date:"2026-12-05",total:48000,statut:"Envoyé"}],
+  factures:[{id:"FC-2026-212",client:"Salma Amrani — Scolarité T2",date:"2026-12-01",total:9333,statut:"Payée"}],
+  courses:[
+    {filiere:"Kinésithérapie",annee:"1ère année",prof:"Dr. Karim Idrissi",titre:"Anatomie — Système osseux",fichier:"anatomie_cours1.pdf"},
+    {filiere:"Kinésithérapie",annee:"2ème année",prof:"Mme. Sanaa Oubella",titre:"Rééducation fonctionnelle",fichier:"reeducation.pdf"},
+    {filiere:"Sage-femme",annee:"1ère année",prof:"Dr. Nadia Fassi",titre:"Suivi de grossesse",fichier:"obstetrique_m1.pdf"},
+    {filiere:"Infirmier polyvalent",annee:"2ème année",prof:"M. Rachid Alaoui",titre:"Protocoles de soins",fichier:"soins_proto.pdf"},
+    {filiere:"Infirmier polyvalent",annee:"1ère année",prof:"M. Rachid Alaoui",titre:"Hygiène hospitalière",fichier:"hygiene.pptx"},
+    {filiere:"Aide-soignant",annee:"1ère année",prof:"Mme. Sanaa Oubella",titre:"Soins de base & nursing",fichier:"nursing.pdf"}
+  ]
+};
+const FILIERES=["Kinésithérapie","Sage-femme","Infirmier polyvalent","Infirmier auxiliaire","Aide-soignant","Vente en pharmacie","Formation continue"];
+let DB = JSON.parse(localStorage.getItem('galienDB')||'null') || structuredClone(DEFAULT);
+if(!DB.courses)DB.courses=structuredClone(DEFAULT.courses);
+function save(){localStorage.setItem('galienDB',JSON.stringify(DB));}
+const DAYS=["Lun","Mar","Mer","Jeu","Ven","Sam"], SLOTS=["08:30","10:30","14:00","16:00"];
+const COLORS=["linear-gradient(135deg,#3b2a8f,#6d4bd6)","linear-gradient(135deg,#e91e8c,#ff5fae)","linear-gradient(135deg,#1a9e6c,#2ecc71)","linear-gradient(135deg,#d9822b,#f0a848)"];
+const initials=n=>n.replace("Dr.","").replace("Mme.","").replace("M.","").trim().split(" ").slice(0,2).map(x=>x[0]).join("").toUpperCase();
+const money=n=>new Intl.NumberFormat('fr-FR').format(Math.round(n))+" DH";
+let waActive=0;
+const WA=[
+ {name:"Dr. Karim Idrissi ↔ Salma A.",type:"prof",min:12,count:34,resp:"4 min",msgs:[["in","Bonjour professeur, le TD de demain est reporté ?","09:02"],["out","Bonjour Salma, non il est maintenu à 10h30 en salle B2.","09:06"],["in","D'accord merci beaucoup 🙏","09:07"],["out","Révise bien le chapitre 3 👍","09:08"]]},
+ {name:"Groupe Kiné 1A (WhatsApp)",type:"group",min:8,count:120,resp:"—",msgs:[["out","📅 Emploi du temps semaine du 15/12 envoyé. Bonne semaine !","08:00"],["in","Merci !","08:14"],["in","La salle a changé ?","08:20"],["out","Oui, cours d'anatomie en B2.","08:21"]]},
+ {name:"Mme. Sanaa O. ↔ Imane K.",type:"prof",min:25,count:18,resp:"12 min",msgs:[["in","Professeur je serai absente lundi (certificat médical).","18:30"],["out","Noté Imane, rétablis-toi bien.","18:55"]]}
+];
+
+/* ============ ROUTER ============ */
+const TITLES={dash:"Tableau de bord",students:"Étudiants",profs:"Professeurs",cours:"Cours & Modules par filière",emploi:"Emploi du temps",presP:"Présence des professeurs",presE:"Présence des étudiants",paie:"Paie & heures",devis:"Devis",factures:"Factures",whatsapp:"WhatsApp — Suivi des échanges"};
+/* ===== ROLES & ACCESS ===== */
+const NAV=[
+ {g:"Pilotage",items:[["dash","fa-solid fa-gauge-high","Tableau de bord"],["students","fa-solid fa-user-graduate","Étudiants"],["profs","fa-solid fa-chalkboard-user","Professeurs"],["cours","fa-solid fa-book-open","Cours & Modules"]]},
+ {g:"Organisation",items:[["emploi","fa-solid fa-calendar-days","Emploi du temps"],["presP","fa-solid fa-chalkboard-user","Présence professeurs"],["presE","fa-solid fa-user-check","Présence étudiants"],["paie","fa-solid fa-sack-dollar","Paie & heures"]]},
+ {g:"Finances",items:[["devis","fa-solid fa-file-invoice","Devis"],["factures","fa-solid fa-file-invoice-dollar","Factures"]]},
+ {g:"Communication",items:[["whatsapp","fa-brands fa-whatsapp","WhatsApp"]]}
+];
+const ROLES={
+ admin:{label:"Administrateur",desc:"Accès complet à toute la plateforme : étudiants, profs, cours, finances, WhatsApp.",icon:"fa-crown",color:"#3b2a8f",views:"all"},
+ administration:{label:"Administration",desc:"Étudiants, cours & modules, emploi du temps, présence des professeurs et WhatsApp.",icon:"fa-building-columns",color:"#e91e8c",views:["dash","students","cours","emploi","presP","whatsapp"]},
+ cm:{label:"Community Manager",desc:"Tout sur les étudiants : liste, suivi et présence des étudiants.",icon:"fa-users",color:"#16a085",views:["dash","students","presE"]},
+ comptable:{label:"Comptable",desc:"Finances : tarifs, paie des professeurs, devis et factures.",icon:"fa-calculator",color:"#d9822b",views:["dash","paie","devis","factures"]}
+};
+let currentRole='admin';
+function allowed(v){const r=ROLES[currentRole];return r.views==='all'||r.views.includes(v);}
+function buildLogin(){document.getElementById('roleGrid').innerHTML=Object.keys(ROLES).map(k=>{const r=ROLES[k];return `<div class="role-card" onclick="login('${k}')"><div class="ri" style="background:${r.color}"><i class="fa-solid ${r.icon}"></i></div><div><h4>${r.label}</h4><p>${r.desc}</p></div></div>`;}).join("");}
+function buildNav(){let h='';NAV.forEach(sec=>{const its=sec.items.filter(it=>allowed(it[0]));if(!its.length)return;h+=`<div class="grp">${sec.g}</div>`;its.forEach(it=>{h+=`<a data-view="${it[0]}"><i class="${it[1]}"></i> ${it[2]}</a>`;});});document.getElementById('nav').innerHTML=h;}
+function login(role){currentRole=role;const r=ROLES[role];document.getElementById('login').style.display='none';
+ document.getElementById('roleName').textContent=r.label;document.getElementById('roleChip').querySelector('.dot').style.background=r.color;
+ document.getElementById('roleAv').textContent=r.label.slice(0,2).toUpperCase();document.getElementById('roleAv').style.background=r.color;
+ document.getElementById('sideFoot').innerHTML=`Connecté : <b style="color:#fff">${r.label}</b><br>Institut Galien · Agadir`;
+ buildNav();const first=r.views==='all'?'dash':r.views[0];go(first);}
+function logout(){document.getElementById('login').style.display='flex';}
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a[data-view]');if(!a)return;go(a.dataset.view);});
+function go(v){if(!allowed(v)){v=ROLES[currentRole].views==='all'?'dash':ROLES[currentRole].views[0];}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));document.getElementById('pageTitle').textContent=TITLES[v];document.getElementById('view').innerHTML=VIEWS[v]();if(v==='emploi')paintSched();if(v==='whatsapp')renderWA();}
+function toast(m){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function openModal(t,b){document.getElementById('mTitle').textContent=t;document.getElementById('mBody').innerHTML=b;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+/* ============ VIEWS ============ */
+const VIEWS={};
+
+VIEWS.dash=()=>{
+ const today=DB.profs.filter((p,i)=>i<3).length;
+ const classesToday=5;
+ const charges=DB.profs.reduce((s,p)=>s+p.tauxH*p.heures,0);
+ const revenue=DB.students.reduce((s,x)=>s+x.frais,0);
+ if(currentRole==='comptable') return `
+  <div class="kpis">
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#16a085,#48c9b0)"><i class="fa-solid fa-coins"></i></div><b>${money(revenue*12)}</b><span>Revenus scolarité (an)</span><div class="trend up">▲ 9%</div></div>
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#8e44ad,#c86dd7)"><i class="fa-solid fa-sack-dollar"></i></div><b>${money(charges)}</b><span>Charges profs (mois)</span></div>
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e74c3c,#ff6b5b)"><i class="fa-solid fa-triangle-exclamation"></i></div><b>${DB.students.filter(s=>s.paye!=='À jour').length}/${DB.students.length}</b><span>Paiements en retard/impayés</span></div>
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-file-invoice-dollar"></i></div><b>${DB.factures.length+DB.devis.length}</b><span>Devis & factures</span></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h3>Suivi des paiements — scolarité</h3><button class="btn btn-o btn-sm" onclick="go('factures')">Voir factures</button></div><div class="panel-b" style="padding:6px 10px">
+   <table><thead><tr><th>Étudiant</th><th>Groupe</th><th>Frais/an</th><th>Statut</th></tr></thead><tbody>
+   ${DB.students.map(s=>`<tr><td><div class="who"><div class="av">${initials(s.nom)}</div><b>${s.nom}</b></div></td><td><span class="tag b">${s.groupe}</span></td><td><b>${money(s.frais)}</b></td><td><span class="tag ${s.paye==='À jour'?'g':s.paye==='En retard'?'o':'r'}">${s.paye}</span></td></tr>`).join("")}
+   </tbody></table></div></div>`;
+ if(currentRole==='cm') return `
+  <div class="kpis">
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-user-graduate"></i></div><b>${DB.students.length*43}</b><span>Étudiants inscrits</span><div class="trend up">▲ 6%</div></div>
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#16a085,#48c9b0)"><i class="fa-solid fa-user-check"></i></div><b>88%</b><span>Présence moyenne</span></div>
+   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#d9822b,#f0a848)"><i class="fa-solid fa-layer-group"></i></div><b>4</b><span>Groupes actifs</span></div>
+  </div>
+  <div class="panel"><div class="panel-h"><h3>Taux de présence par groupe</h3><button class="btn btn-o btn-sm" onclick="go('presE')">Détail présence</button></div><div class="panel-b">
+   ${[["Kiné 1A",92],["Infirmier 2B",86],["Sage-femme 1A",95],["Aide-soignant",74]].map(b=>`<div class="barrow"><div class="lbl">${b[0]}</div><div class="bartrack"><div class="barfill" style="width:${b[1]}%"></div></div><div class="barval">${b[1]}%</div></div>`).join("")}
+  </div></div>`;
+ const bars=[["Kiné 1A",92],["Infirmier 2B",86],["Sage-femme 1A",95],["Aide-soignant",74]];
+ return `
+ <div class="kpis">
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-user-graduate"></i></div><b>${DB.students.length*43}</b><span>Étudiants inscrits</span><div class="trend up">▲ 6%</div></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e91e8c,#ff5fae)"><i class="fa-solid fa-chalkboard-user"></i></div><b>${DB.profs.length*7}</b><span>Professeurs</span><div class="trend up">▲ 2</div></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#1a9e6c,#2ecc71)"><i class="fa-solid fa-person-chalkboard"></i></div><b>${today*4}</b><span>Profs en cours aujourd'hui</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#d9822b,#f0a848)"><i class="fa-solid fa-door-open"></i></div><b>${classesToday*3}</b><span>Classes aujourd'hui</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#8e44ad,#c86dd7)"><i class="fa-solid fa-sack-dollar"></i></div><b>${money(charges)}</b><span>Charges profs (mois)</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#16a085,#48c9b0)"><i class="fa-solid fa-coins"></i></div><b>${money(revenue*12)}</b><span>Revenus scolarité (an)</span><div class="trend up">▲ 9%</div></div>
+ </div>
+ <div class="cols2">
+  <div class="panel"><div class="panel-h"><h3>Cours d'aujourd'hui — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h3><button class="btn btn-o btn-sm" onclick="go('emploi')">Emploi complet</button></div>
+   <div class="panel-b"><table><thead><tr><th>Heure</th><th>Module</th><th>Professeur</th><th>Salle</th><th>Groupe</th></tr></thead><tbody>
+    <tr><td><b>08:30</b></td><td>Anatomie — Système osseux</td><td>Dr. Karim Idrissi</td><td>B2</td><td><span class="tag b">Kiné 1A</span></td></tr>
+    <tr><td><b>10:30</b></td><td>Soins infirmiers</td><td>M. Rachid Alaoui</td><td>A1</td><td><span class="tag b">Infirmier 2B</span></td></tr>
+    <tr><td><b>14:00</b></td><td>Rééducation fonctionnelle</td><td>Mme. Sanaa Oubella</td><td>Labo 1</td><td><span class="tag b">Kiné 1A</span></td></tr>
+    <tr><td><b>14:00</b></td><td>Suivi de grossesse</td><td>Dr. Nadia Fassi</td><td>C3</td><td><span class="tag b">Sage-femme 1A</span></td></tr>
+    <tr><td><b>16:00</b></td><td>Hygiène hospitalière</td><td>M. Rachid Alaoui</td><td>A1</td><td><span class="tag b">Infirmier 2B</span></td></tr>
+   </tbody></table></div></div>
+  <div class="panel"><div class="panel-h"><h3>Taux de présence par groupe</h3></div><div class="panel-b">
+   ${bars.map(b=>`<div class="barrow"><div class="lbl">${b[0]}</div><div class="bartrack"><div class="barfill" style="width:${b[1]}%"></div></div><div class="barval">${b[1]}%</div></div>`).join("")}
+   <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+     <div class="barrow"><div class="lbl">Impayés</div><div class="bartrack"><div class="barfill" style="width:14%;background:var(--bad)"></div></div><div class="barval">14%</div></div>
+     <div class="barrow"><div class="lbl">Absences profs</div><div class="bartrack"><div class="barfill" style="width:7%;background:var(--warn)"></div></div><div class="barval">3</div></div>
+   </div></div></div>
+ </div>`;
+};
+
+VIEWS.students=()=>`
+ <div class="pagehead"><div><div class="sub">${DB.students.length} groupes témoins · suivi présence & paiement</div></div><button class="btn btn-p" onclick="addStudent()"><i class="fa-solid fa-plus"></i> Ajouter un étudiant</button></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>Étudiant</th><th>Groupe</th><th>Téléphone</th><th>Présence</th><th>Paiement</th><th>Frais/an</th><th></th></tr></thead><tbody>
+ ${DB.students.map(s=>`<tr><td><div class="who"><div class="av">${initials(s.nom)}</div><div><b>${s.nom}</b></div></div></td><td><span class="tag b">${s.groupe}</span></td><td>${s.tel}</td>
+  <td><span class="tag ${s.presence>=90?'g':s.presence>=80?'o':'r'}">${s.presence}%</span></td>
+  <td><span class="tag ${s.paye==='À jour'?'g':s.paye==='En retard'?'o':'r'}">${s.paye}</span></td>
+  <td>${money(s.frais)}</td><td><button class="icon-btn" onclick="toast('Fiche étudiant (démo)')"><i class="fa-solid fa-eye"></i></button></td></tr>`).join("")}
+ </tbody></table></div></div>`;
+
+VIEWS.profs=()=>`
+ <div class="pagehead"><div><div class="sub">Heures, paie et absences du mois en cours</div></div><button class="btn btn-p" onclick="addProf()"><i class="fa-solid fa-plus"></i> Ajouter un professeur</button></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>Professeur</th><th>Matière</th><th>Heures (mois)</th><th>Taux/h</th><th>Absences</th><th>À payer</th><th>Modules</th></tr></thead><tbody>
+ ${DB.profs.map(p=>`<tr><td><div class="who"><div class="av">${initials(p.nom)}</div><div><b>${p.nom}</b><small>${p.tel}</small></div></div></td><td>${p.matiere}</td>
+  <td><b>${p.heures} h</b></td><td>${money(p.tauxH)}</td>
+  <td><span class="tag ${p.absences===0?'g':p.absences<=1?'o':'r'}">${p.absences}</span></td>
+  <td><b style="color:var(--pink)">${money(p.tauxH*p.heures)}</b></td>
+  <td><button class="btn btn-o btn-sm" onclick="go('cours')"><i class="fa-solid fa-folder"></i> ${DB.courses.filter(c=>c.prof===p.nom).length}</button></td></tr>`).join("")}
+ </tbody></table></div></div>`;
+
+let coursFilter='Tous';
+VIEWS.cours=()=>{
+ const fils=["Tous",...FILIERES];
+ const list=coursFilter==='Tous'?DB.courses:DB.courses.filter(c=>c.filiere===coursFilter);
+ return `<div class="pagehead"><div><div class="sub">Les professeurs déposent ici leurs cours, classés par filière</div></div><button class="btn btn-p" onclick="addCourse()"><i class="fa-solid fa-upload"></i> Déposer un cours</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">${fils.map(f=>`<button class="btn ${f===coursFilter?'btn-p':'btn-o'} btn-sm" onclick="coursFilter='${f.replace(/'/g,"\\'")}';go('cours')">${f}${f!=='Tous'?' <span style="opacity:.7">('+DB.courses.filter(c=>c.filiere===f).length+')</span>':''}</button>`).join("")}</div>
+ <div class="cardgrid">
+  ${list.map(c=>`<div class="mcard"><div class="mh"><div class="mi"><i class="fa-solid fa-book"></i></div><h4>${c.titre}</h4></div>
+    <div style="margin-bottom:8px"><span class="tag p">${c.filiere}</span> <span class="tag b">${c.annee}</span></div>
+    <p style="margin:0 0 10px"><i class="fa-solid fa-chalkboard-user" style="color:var(--muted)"></i> ${c.prof}</p>
+    <div class="filepill"><i class="fa-solid fa-file-${c.fichier.endsWith('pdf')?'pdf':'powerpoint'}"></i> ${c.fichier}</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-o btn-sm" onclick="toast('Téléchargement (démo)')"><i class="fa-solid fa-download"></i></button><button class="btn btn-o btn-sm" onclick="delCourse(${DB.courses.indexOf(c)})"><i class="fa-solid fa-trash"></i></button></div></div>`).join("")||'<p style="color:var(--muted)">Aucun cours déposé pour cette filière.</p>'}
+ </div>`;
+};
+function addCourse(){openModal("Déposer un cours",`
+ <div class="note"><i class="fa-solid fa-circle-info"></i><div>Démo : le fichier n'est pas réellement téléversé.</div></div>
+ <div class="fld"><label>Filière</label><select id="c_fil">${FILIERES.map(f=>`<option ${coursFilter===f?'selected':''}>${f}</option>`).join("")}</select></div>
+ <div class="frow"><div class="fld"><label>Année</label><select id="c_an"><option>1ère année</option><option>2ème année</option><option>3ème année</option></select></div>
+  <div class="fld"><label>Professeur</label><select id="c_prof">${DB.profs.map(p=>`<option>${p.nom}</option>`).join("")}</select></div></div>
+ <div class="fld"><label>Titre du cours</label><input id="c_titre" placeholder="Ex. Anatomie — chapitre 2"/></div>
+ <div class="fld"><label>Fichier (PDF, PPT…)</label><input id="c_file" type="file"/></div>
+ <button class="btn btn-p" onclick="saveCourse()"><i class="fa-solid fa-upload"></i> Déposer le cours</button>`);}
+function saveCourse(){const f=document.getElementById('c_file');const fn=(f.files[0]&&f.files[0].name)||'support.pdf';DB.courses.unshift({filiere:document.getElementById('c_fil').value,annee:document.getElementById('c_an').value,prof:document.getElementById('c_prof').value,titre:document.getElementById('c_titre').value||'Nouveau cours',fichier:fn});save();closeModal();go('cours');toast('Cours déposé');}
+function delCourse(i){DB.courses.splice(i,1);save();go('cours');toast('Cours supprimé');}
+
+VIEWS.emploi=()=>`
+ <div class="pagehead"><div><div class="sub">Cliquez une case pour planifier un cours · puis envoyez-le sur WhatsApp</div></div>
+  <div style="display:flex;gap:8px">
+   <select class="fld" id="grpSel" style="width:180px;margin:0"><option>Kiné 1A</option><option>Infirmier 2B</option><option>Sage-femme 1A</option><option>Aide-soignant 1A</option></select>
+   <button class="btn btn-o" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer</button>
+   <button class="btn btn-p" onclick="sendEmploi()"><i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp</button>
+  </div></div>
+ <div class="panel"><div class="panel-b"><div class="sc-wrap"><div class="sched" id="sched"></div></div></div></div>`;
+function paintSched(){
+ const g=document.getElementById('sched');let h='<div class="hd"></div>'+DAYS.map(d=>`<div class="hd">${d}</div>`).join("");
+ SLOTS.forEach(sl=>{h+=`<div class="time">${sl}</div>`;DAYS.forEach((d,di)=>{const k=di+'-'+sl;const c=DB.schedule[k];
+  h+=c?`<div class="cell filled" style="background:${c.color}" onclick="editCell('${k}')"><b>${c.module}</b><span>${c.prof} · ${c.salle}</span></div>`
+     :`<div class="cell" onclick="editCell('${k}')"><span style="color:var(--muted);text-align:center">+</span></div>`;});});
+ g.innerHTML=h;
+}
+function editCell(k){const c=DB.schedule[k]||{};
+ openModal("Planifier un cours",`
+  <div class="fld"><label>Module / Matière</label><input id="e_mod" value="${c.module||''}" placeholder="Ex. Anatomie"/></div>
+  <div class="fld"><label>Professeur</label><select id="e_prof">${DB.profs.map(p=>`<option ${c.prof===p.nom?'selected':''}>${p.nom}</option>`).join("")}</select></div>
+  <div class="frow"><div class="fld"><label>Salle</label><input id="e_salle" value="${c.salle||''}" placeholder="B2"/></div>
+  <div class="fld"><label>Couleur</label><select id="e_col">${COLORS.map((col,i)=>`<option value="${i}" ${c.col==i?'selected':''}>Couleur ${i+1}</option>`).join("")}</select></div></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-p" onclick="saveCell('${k}')"><i class="fa-solid fa-check"></i> Enregistrer</button>${c.module?`<button class="btn btn-o" onclick="delCell('${k}')"><i class="fa-solid fa-trash"></i> Supprimer</button>`:''}</div>`);
+}
+function saveCell(k){const ci=+document.getElementById('e_col').value;DB.schedule[k]={module:document.getElementById('e_mod').value,prof:document.getElementById('e_prof').value,salle:document.getElementById('e_salle').value,col:ci,color:COLORS[ci]};save();closeModal();paintSched();toast('Cours planifié');}
+function delCell(k){delete DB.schedule[k];save();closeModal();paintSched();toast('Cours supprimé');}
+function sendEmploi(){const g=document.getElementById('grpSel').value;
+ openModal("Envoyer l'emploi du temps sur WhatsApp",`
+  <div class="note"><i class="fa-solid fa-circle-info"></i><div>Démo d'interface. L'envoi réel nécessite l'<b>API WhatsApp Business</b> connectée (étape backend séparée).</div></div>
+  <div class="fld"><label>Groupe WhatsApp destinataire</label><select><option>📱 Groupe ${g}</option><option>📱 Groupe Tous les étudiants</option><option>📱 Groupe Professeurs</option></select></div>
+  <div class="fld"><label>Message</label><textarea rows="3">📅 Bonjour ${g}, voici votre emploi du temps de la semaine. Bonne semaine ! — Institut Galien</textarea></div>
+  <button class="btn btn-p" onclick="closeModal();toast('Emploi du temps envoyé au groupe '+'${g}'+' (démo)')"><i class="fa-brands fa-whatsapp"></i> Envoyer au groupe</button>`);
+}
+
+VIEWS.presP=()=>`
+ <div class="pagehead"><div><div class="sub">Pointage des professeurs — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div></div></div>
+ <div class="kpis"><div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#1a9e6c,#2ecc71)"><i class="fa-solid fa-user-check"></i></div><b>${DB.profs.length-2}</b><span>Présents aujourd'hui</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#d9822b,#f0a848)"><i class="fa-solid fa-user-clock"></i></div><b>1</b><span>En retard</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e74c3c,#ff6b5b)"><i class="fa-solid fa-user-xmark"></i></div><b>1</b><span>Absents</span></div></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px">
+  <table><thead><tr><th>Professeur</th><th>Matière</th><th>Cours prévu</th><th>Statut</th><th>Heures faites</th><th></th></tr></thead><tbody>
+  ${DB.profs.map((p,i)=>{const st=i===2?'Absent':i===3?'En retard':'Présent';return `<tr><td><div class="who"><div class="av">${initials(p.nom)}</div><b>${p.nom}</b></div></td><td>${p.matiere}</td><td>08:30 · Salle B2</td>
+   <td><span class="tag ${st==='Présent'?'g':st==='En retard'?'o':'r'}">${st}</span></td><td>${st==='Absent'?'0 h':'2 h'}</td>
+   <td><button class="btn btn-o btn-sm" onclick="toast('Pointage mis à jour')">Pointer</button></td></tr>`;}).join("")}
+  </tbody></table></div></div>`;
+VIEWS.presE=()=>`
+ <div class="pagehead"><div><div class="sub">Pointage des étudiants par groupe</div></div>
+  <select class="fld" style="width:200px;margin:0" onchange="toast('Groupe : '+this.value)"><option>Kiné 1A</option><option>Infirmier 2B</option><option>Sage-femme 1A</option><option>Aide-soignant 1A</option></select></div>
+ <div class="kpis"><div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#1a9e6c,#2ecc71)"><i class="fa-solid fa-user-check"></i></div><b>${DB.students.length-1}</b><span>Présents</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e74c3c,#ff6b5b)"><i class="fa-solid fa-user-xmark"></i></div><b>1</b><span>Absents</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-chart-line"></i></div><b>88%</b><span>Présence moyenne</span></div></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px">
+  <table><thead><tr><th>Étudiant</th><th>Groupe</th><th>Présence mensuelle</th><th>Absences</th><th>Aujourd'hui</th></tr></thead><tbody>
+  ${DB.students.map(s=>`<tr><td><div class="who"><div class="av">${initials(s.nom)}</div><b>${s.nom}</b></div></td><td><span class="tag b">${s.groupe}</span></td>
+   <td><div class="bartrack" style="width:140px;display:inline-block;vertical-align:middle"><div class="barfill" style="width:${s.presence}%"></div></div> ${s.presence}%</td>
+   <td>${Math.round((100-s.presence)/5)} j</td><td><button class="btn btn-o btn-sm" onclick="this.textContent=this.textContent==='Présent'?'Absent':'Présent';this.className='btn btn-o btn-sm'">${s.presence<75?'Absent':'Présent'}</button></td></tr>`).join("")}
+  </tbody></table></div></div>`;
+
+VIEWS.paie=()=>{
+ const tot=DB.profs.reduce((s,p)=>s+p.tauxH*p.heures,0);
+ return `<div class="pagehead"><div><div class="sub">Calcul automatique : heures travaillées × taux − absences</div></div><button class="btn btn-o" onclick="window.print()"><i class="fa-solid fa-print"></i> État de paie</button></div>
+ <div class="kpis"><div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-clock"></i></div><b>${DB.profs.reduce((s,p)=>s+p.heures,0)} h</b><span>Heures totales (mois)</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e91e8c,#ff5fae)"><i class="fa-solid fa-sack-dollar"></i></div><b>${money(tot)}</b><span>Masse salariale</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#d9822b,#f0a848)"><i class="fa-solid fa-user-xmark"></i></div><b>${DB.profs.reduce((s,p)=>s+p.absences,0)}</b><span>Absences cumulées</span></div></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>Professeur</th><th>Heures</th><th>Taux/h</th><th>Absences</th><th>Déduction</th><th>Net à payer</th><th></th></tr></thead><tbody>
+ ${DB.profs.map(p=>{const ded=p.absences*p.tauxH*2;const net=p.tauxH*p.heures-ded;return `<tr><td><div class="who"><div class="av">${initials(p.nom)}</div><b>${p.nom}</b></div></td>
+  <td>${p.heures} h</td><td>${money(p.tauxH)}</td><td><span class="tag ${p.absences?'o':'g'}">${p.absences}</span></td><td>${ded?'−'+money(ded):'—'}</td>
+  <td><b style="color:var(--pink)">${money(net)}</b></td><td><button class="btn btn-o btn-sm" onclick="toast('Bulletin généré (démo)')"><i class="fa-solid fa-file-lines"></i> Bulletin</button></td></tr>`;}).join("")}
+ </tbody></table></div></div>`;
+};
+
+VIEWS.devis=()=>docList('devis');
+VIEWS.factures=()=>docList('factures');
+function docList(type){const list=DB[type];const label=type==='devis'?'Devis':'Factures';
+ return `<div class="pagehead"><div><div class="sub">Génération & suivi des ${label.toLowerCase()}</div></div><button class="btn btn-p" onclick="newDoc('${type}')"><i class="fa-solid fa-plus"></i> Nouveau ${type==='devis'?'devis':'facture'}</button></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>N°</th><th>Client</th><th>Date</th><th>Montant</th><th>Statut</th><th></th></tr></thead><tbody>
+ ${list.map(d=>`<tr><td><b>${d.id}</b></td><td>${d.client}</td><td>${d.date}</td><td><b>${money(d.total)}</b></td>
+  <td><span class="tag ${d.statut==='Payée'?'g':d.statut==='Envoyé'?'b':'o'}">${d.statut}</span></td>
+  <td><button class="btn btn-o btn-sm" onclick="viewDoc('${type}','${d.id}')"><i class="fa-solid fa-eye"></i> Voir</button></td></tr>`).join("")}
+ </tbody></table></div></div>`;}
+function newDoc(type){
+ openModal("Nouveau "+(type==='devis'?'devis':'facture'),`
+  <div class="fld"><label>Client</label><input id="d_client" placeholder="Nom du client / étudiant"/></div>
+  <div class="frow"><div class="fld"><label>Désignation</label><input id="d_desc" placeholder="Ex. Scolarité trimestre 2"/></div>
+  <div class="fld"><label>Montant (DH)</label><input id="d_total" type="number" placeholder="9000"/></div></div>
+  <button class="btn btn-p" onclick="createDoc('${type}')"><i class="fa-solid fa-check"></i> Générer</button>`);
+}
+function createDoc(type){const c=document.getElementById('d_client').value||"Client";const t=+document.getElementById('d_total').value||0;const desc=document.getElementById('d_desc').value||"Prestation";
+ const pre=type==='devis'?'DV':'FC';const id=`${pre}-2026-${Math.floor(Math.random()*900+100)}`;
+ DB[type].unshift({id,client:c,date:new Date().toISOString().slice(0,10),total:t,statut:type==='devis'?'Brouillon':'En attente',desc});save();closeModal();go(type);toast((type==='devis'?'Devis':'Facture')+' généré');
+}
+function viewDoc(type,id){const d=DB[type].find(x=>x.id===id);const isF=type==='factures';const tva=Math.round(d.total*0.2),ht=d.total-tva;
+ openModal((isF?'Facture':'Devis')+' '+id,`
+  <div class="doc"><div class="doc-top"><div><div class="b">INSTITUT <span>GALIEN</span></div><div style="font-size:.76rem;color:var(--muted);margin-top:4px">Avenue El Mouqawama, Agadir 80000<br>(+212) 528 848 686 · contact@galien.ma</div></div>
+   <div class="doc-meta"><h2>${isF?'Facture':'Devis'}</h2>N° <b>${id}</b><br>Date : ${d.date}</div></div>
+   <div style="margin-bottom:18px"><small style="color:var(--muted)">Client</small><br><b>${d.client}</b></div>
+   <table><thead><tr><th>Désignation</th><th style="text-align:right">Montant HT</th></tr></thead><tbody>
+    <tr><td>${d.desc||'Prestation de formation'}</td><td style="text-align:right">${money(ht)}</td></tr>
+    <tr><td style="color:var(--muted)">TVA 20%</td><td style="text-align:right">${money(tva)}</td></tr>
+    <tr><td><b>Total TTC</b></td><td style="text-align:right"><b style="color:var(--pink);font-size:1.1rem">${money(d.total)}</b></td></tr>
+   </tbody></table>
+   <p style="margin-top:20px;font-size:.78rem;color:var(--muted)">${isF?'Facture acquittée — merci de votre confiance.':'Devis valable 30 jours. Merci de nous retourner le devis signé pour accord.'}</p></div>
+  <div class="no-print" style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-o" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer / PDF</button><button class="btn btn-p" onclick="toast('Envoyé au client (démo)')"><i class="fa-solid fa-paper-plane"></i> Envoyer</button></div>`);
+}
+
+VIEWS.whatsapp=()=>`
+ <div class="note"><i class="fa-solid fa-circle-info"></i><div><b>Aperçu de l'interface de supervision.</b> Le suivi réel des conversations prof↔étudiant (contenu, fréquence, temps de réponse) et l'envoi automatique nécessitent la connexion de l'<b>API WhatsApp Business</b> — une étape technique (backend + numéro vérifié) à prévoir séparément.</div></div>
+ <div class="kpis"><div class="kpi"><div class="ic" style="background:#25d366"><i class="fa-brands fa-whatsapp"></i></div><b>172</b><span>Messages aujourd'hui</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#3b2a8f,#6d4bd6)"><i class="fa-solid fa-stopwatch"></i></div><b>6 min</b><span>Temps de réponse moyen</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e91e8c,#ff5fae)"><i class="fa-solid fa-comments"></i></div><b>12</b><span>Conversations actives</span></div></div>
+ <div class="wa" id="waWrap"></div>`;
+function renderWA(){const w=document.getElementById('waWrap');if(!w)return;const c=WA[waActive];
+ w.innerHTML=`<div class="wa-list">${WA.map((x,i)=>`<div class="wa-item ${i===waActive?'on':''}" onclick="waActive=${i};renderWA()"><div class="av">${x.type==='group'?'<i class="fa-solid fa-users"></i>':initials(x.name)}</div><div><b>${x.name}</b><small>${x.msgs[x.msgs.length-1][1]}</small></div></div>`).join("")}</div>
+  <div class="wa-chat"><div class="wa-head"><b>${c.name}</b><div class="wa-stats"><div><b>${c.count}</b>messages</div><div><b>${c.resp}</b>rép. moy.</div><div><b>${c.min} min</b>aujourd'hui</div></div></div>
+   <div class="wa-body">${c.msgs.map(m=>`<div class="bub ${m[0]}">${m[1]}<span class="t">${m[2]}</span></div>`).join("")}</div></div>`;
+}
+
+/* add forms */
+function addStudent(){openModal("Ajouter un étudiant",`<div class="fld"><label>Nom complet</label><input id="s_nom"/></div><div class="frow"><div class="fld"><label>Groupe</label><input id="s_grp" placeholder="Kiné 1A"/></div><div class="fld"><label>Téléphone</label><input id="s_tel"/></div></div><div class="fld"><label>Frais annuels (DH)</label><input id="s_frais" type="number" value="26000"/></div><button class="btn btn-p" onclick="saveStudent()"><i class="fa-solid fa-check"></i> Ajouter</button>`);}
+function saveStudent(){DB.students.push({id:Date.now(),nom:document.getElementById('s_nom').value||'Nouvel étudiant',groupe:document.getElementById('s_grp').value||'—',tel:document.getElementById('s_tel').value||'—',presence:100,paye:'À jour',frais:+document.getElementById('s_frais').value||26000});save();closeModal();go('students');toast('Étudiant ajouté');}
+function addProf(){openModal("Ajouter un professeur",`<div class="fld"><label>Nom complet</label><input id="p_nom"/></div><div class="frow"><div class="fld"><label>Matière</label><input id="p_mat"/></div><div class="fld"><label>Téléphone</label><input id="p_tel"/></div></div><div class="fld"><label>Taux horaire (DH)</label><input id="p_taux" type="number" value="180"/></div><button class="btn btn-p" onclick="saveProf()"><i class="fa-solid fa-check"></i> Ajouter</button>`);}
+function saveProf(){DB.profs.push({id:Date.now(),nom:document.getElementById('p_nom').value||'Nouveau prof',matiere:document.getElementById('p_mat').value||'—',tel:document.getElementById('p_tel').value||'—',tauxH:+document.getElementById('p_taux').value||180,heures:0,absences:0,modules:[]});save();closeModal();go('profs');toast('Professeur ajouté');}
+function addModule(id){openModal("Déposer un module",`<div class="note"><i class="fa-solid fa-circle-info"></i><div>Démo : le fichier n'est pas réellement téléversé.</div></div><div class="fld"><label>Titre du module</label><input id="m_t" placeholder="Ex. Anatomie — chapitre 2"/></div><div class="fld"><label>Fichier</label><input id="m_f" type="file"/></div><button class="btn btn-p" onclick="saveModule(${id})"><i class="fa-solid fa-upload"></i> Déposer</button>`);}
+function saveModule(id){const p=DB.profs.find(x=>x.id===id);const f=document.getElementById('m_f');const fn=(f.files[0]&&f.files[0].name)||'support.pdf';p.modules.push({t:document.getElementById('m_t').value||'Nouveau module',f:fn});save();closeModal();selProf(id);toast('Module déposé');}
+
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+buildLogin();
+</script>
+</body>
+</html>
