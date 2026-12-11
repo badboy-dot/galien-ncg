@@ -304,8 +304,8 @@ VIEWS.dash=()=>{
   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#e91e8c,#ff5fae)"><i class="fa-solid fa-chalkboard-user"></i></div><b>${DB.profs.length*7}</b><span>Professeurs</span><div class="trend up">▲ 2</div></div>
   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#1a9e6c,#2ecc71)"><i class="fa-solid fa-person-chalkboard"></i></div><b>${today*4}</b><span>Profs en cours aujourd'hui</span></div>
   <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#d9822b,#f0a848)"><i class="fa-solid fa-door-open"></i></div><b>${classesToday*3}</b><span>Classes aujourd'hui</span></div>
-  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#8e44ad,#c86dd7)"><i class="fa-solid fa-sack-dollar"></i></div><b>${money(charges)}</b><span>Charges profs (mois)</span></div>
-  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#16a085,#48c9b0)"><i class="fa-solid fa-coins"></i></div><b>${money(revenue*12)}</b><span>Revenus scolarité (an)</span><div class="trend up">▲ 9%</div></div>
+  ${currentRole==='admin'?`<div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#8e44ad,#c86dd7)"><i class="fa-solid fa-sack-dollar"></i></div><b>${money(charges)}</b><span>Charges profs (mois)</span></div>
+  <div class="kpi"><div class="ic" style="background:linear-gradient(135deg,#16a085,#48c9b0)"><i class="fa-solid fa-coins"></i></div><b>${money(revenue*12)}</b><span>Revenus scolarité (an)</span><div class="trend up">▲ 9%</div></div>`:''}
  </div>
  <div class="cols2">
   <div class="panel"><div class="panel-h"><h3>Cours d'aujourd'hui — ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h3><button class="btn btn-o btn-sm" onclick="go('emploi')">Emploi complet</button></div>
@@ -319,7 +319,7 @@ VIEWS.dash=()=>{
   <div class="panel"><div class="panel-h"><h3>Taux de présence par groupe</h3></div><div class="panel-b">
    ${bars.map(b=>`<div class="barrow"><div class="lbl">${b[0]}</div><div class="bartrack"><div class="barfill" style="width:${b[1]}%"></div></div><div class="barval">${b[1]}%</div></div>`).join("")}
    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
-     <div class="barrow"><div class="lbl">Impayés</div><div class="bartrack"><div class="barfill" style="width:14%;background:var(--bad)"></div></div><div class="barval">14%</div></div>
+     ${currentRole==='admin'?`<div class="barrow"><div class="lbl">Impayés</div><div class="bartrack"><div class="barfill" style="width:14%;background:var(--bad)"></div></div><div class="barval">14%</div></div>`:''}
      <div class="barrow"><div class="lbl">Absences profs</div><div class="bartrack"><div class="barfill" style="width:7%;background:var(--warn)"></div></div><div class="barval">3</div></div>
    </div></div></div>
  </div>`;
