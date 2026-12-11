@@ -254,6 +254,7 @@ const ROLES={
 };
 let currentRole='admin';
 function allowed(v){const r=ROLES[currentRole];return r.views==='all'||r.views.includes(v);}
+function canMoney(){return currentRole==='admin'||currentRole==='comptable';}
 function buildLogin(){document.getElementById('roleGrid').innerHTML=Object.keys(ROLES).map(k=>{const r=ROLES[k];return `<div class="role-card" onclick="login('${k}')"><div class="ri" style="background:${r.color}"><i class="fa-solid ${r.icon}"></i></div><div><h4>${r.label}</h4><p>${r.desc}</p></div></div>`;}).join("");}
 function buildNav(){let h='';NAV.forEach(sec=>{const its=sec.items.filter(it=>allowed(it[0]));if(!its.length)return;h+=`<div class="grp">${sec.g}</div>`;its.forEach(it=>{h+=`<a data-view="${it[0]}"><i class="${it[1]}"></i> ${it[2]}</a>`;});});document.getElementById('nav').innerHTML=h;}
 function login(role){currentRole=role;const r=ROLES[role];document.getElementById('login').style.display='none';
@@ -325,14 +326,13 @@ VIEWS.dash=()=>{
  </div>`;
 };
 
-VIEWS.students=()=>`
- <div class="pagehead"><div><div class="sub">${DB.students.length} groupes témoins · suivi présence & paiement</div></div><button class="btn btn-p" onclick="addStudent()"><i class="fa-solid fa-plus"></i> Ajouter un étudiant</button></div>
- <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>Étudiant</th><th>Groupe</th><th>Téléphone</th><th>Présence</th><th>Paiement</th><th>Frais/an</th><th></th></tr></thead><tbody>
+VIEWS.students=()=>{const m=canMoney();return `
+ <div class="pagehead"><div><div class="sub">${DB.students.length} groupes témoins · suivi présence${m?' & paiement':''}</div></div><button class="btn btn-p" onclick="addStudent()"><i class="fa-solid fa-plus"></i> Ajouter un étudiant</button></div>
+ <div class="panel"><div class="panel-b" style="padding:6px 10px"><table><thead><tr><th>Étudiant</th><th>Groupe</th><th>Téléphone</th><th>Présence</th>${m?'<th>Paiement</th><th>Frais/an</th>':''}<th></th></tr></thead><tbody>
  ${DB.students.map(s=>`<tr><td><div class="who"><div class="av">${initials(s.nom)}</div><div><b>${s.nom}</b></div></div></td><td><span class="tag b">${s.groupe}</span></td><td>${s.tel}</td>
   <td><span class="tag ${s.presence>=90?'g':s.presence>=80?'o':'r'}">${s.presence}%</span></td>
-  <td><span class="tag ${s.paye==='À jour'?'g':s.paye==='En retard'?'o':'r'}">${s.paye}</span></td>
-  <td>${money(s.frais)}</td><td><button class="icon-btn" onclick="toast('Fiche étudiant (démo)')"><i class="fa-solid fa-eye"></i></button></td></tr>`).join("")}
- </tbody></table></div></div>`;
+  ${m?`<td><span class="tag ${s.paye==='À jour'?'g':s.paye==='En retard'?'o':'r'}">${s.paye}</span></td><td>${money(s.frais)}</td>`:''}<td><button class="icon-btn" onclick="toast('Fiche étudiant (démo)')"><i class="fa-solid fa-eye"></i></button></td></tr>`).join("")}
+ </tbody></table></div></div>`;};
 
 VIEWS.profs=()=>`
  <div class="pagehead"><div><div class="sub">Heures, paie et absences du mois en cours</div></div><button class="btn btn-p" onclick="addProf()"><i class="fa-solid fa-plus"></i> Ajouter un professeur</button></div>
@@ -486,8 +486,8 @@ function renderWA(){const w=document.getElementById('waWrap');if(!w)return;const
 }
 
 /* add forms */
-function addStudent(){openModal("Ajouter un étudiant",`<div class="fld"><label>Nom complet</label><input id="s_nom"/></div><div class="frow"><div class="fld"><label>Groupe</label><input id="s_grp" placeholder="Kiné 1A"/></div><div class="fld"><label>Téléphone</label><input id="s_tel"/></div></div><div class="fld"><label>Frais annuels (DH)</label><input id="s_frais" type="number" value="26000"/></div><button class="btn btn-p" onclick="saveStudent()"><i class="fa-solid fa-check"></i> Ajouter</button>`);}
-function saveStudent(){DB.students.push({id:Date.now(),nom:document.getElementById('s_nom').value||'Nouvel étudiant',groupe:document.getElementById('s_grp').value||'—',tel:document.getElementById('s_tel').value||'—',presence:100,paye:'À jour',frais:+document.getElementById('s_frais').value||26000});save();closeModal();go('students');toast('Étudiant ajouté');}
+function addStudent(){openModal("Ajouter un étudiant",`<div class="fld"><label>Nom complet</label><input id="s_nom"/></div><div class="frow"><div class="fld"><label>Groupe</label><input id="s_grp" placeholder="Kiné 1A"/></div><div class="fld"><label>Téléphone</label><input id="s_tel"/></div></div>${canMoney()?'<div class="fld"><label>Frais annuels (DH)</label><input id="s_frais" type="number" value="26000"/></div>':''}<button class="btn btn-p" onclick="saveStudent()"><i class="fa-solid fa-check"></i> Ajouter</button>`);}
+function saveStudent(){DB.students.push({id:Date.now(),nom:document.getElementById('s_nom').value||'Nouvel étudiant',groupe:document.getElementById('s_grp').value||'—',tel:document.getElementById('s_tel').value||'—',presence:100,paye:'À jour',frais:(+((document.getElementById('s_frais')||{}).value)||26000)});save();closeModal();go('students');toast('Étudiant ajouté');}
 function addProf(){openModal("Ajouter un professeur",`<div class="fld"><label>Nom complet</label><input id="p_nom"/></div><div class="frow"><div class="fld"><label>Matière</label><input id="p_mat"/></div><div class="fld"><label>Téléphone</label><input id="p_tel"/></div></div><div class="fld"><label>Taux horaire (DH)</label><input id="p_taux" type="number" value="180"/></div><button class="btn btn-p" onclick="saveProf()"><i class="fa-solid fa-check"></i> Ajouter</button>`);}
 function saveProf(){DB.profs.push({id:Date.now(),nom:document.getElementById('p_nom').value||'Nouveau prof',matiere:document.getElementById('p_mat').value||'—',tel:document.getElementById('p_tel').value||'—',tauxH:+document.getElementById('p_taux').value||180,heures:0,absences:0,modules:[]});save();closeModal();go('profs');toast('Professeur ajouté');}
 function addModule(id){openModal("Déposer un module",`<div class="note"><i class="fa-solid fa-circle-info"></i><div>Démo : le fichier n'est pas réellement téléversé.</div></div><div class="fld"><label>Titre du module</label><input id="m_t" placeholder="Ex. Anatomie — chapitre 2"/></div><div class="fld"><label>Fichier</label><input id="m_f" type="file"/></div><button class="btn btn-p" onclick="saveModule(${id})"><i class="fa-solid fa-upload"></i> Déposer</button>`);}
